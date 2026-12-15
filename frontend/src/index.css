@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-navy-950 text-slate-100 font-sans;
+  }
+}
+
+.card-surface {
+  @apply bg-navy-900/90 border border-slate-800 rounded-xl shadow-sm;
+}

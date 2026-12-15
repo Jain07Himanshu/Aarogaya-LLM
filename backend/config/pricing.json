@@ -1,0 +1,34 @@
+{
+  "currency": "USD",
+  "pricing_policy": "Explicit reference pricing only; never fabricate NVIDIA NIM per-token rates. When null, cost displays as 'Pricing unavailable'.",
+  "models": {
+    "nvidia/nemotron-3.5-lightning-30b-a3b": {
+      "input_price_per_1m_usd": null,
+      "output_price_per_1m_usd": null,
+      "source": "NVIDIA Build Hosted NIM Prototyping Tier (no public per-token USD price published)",
+      "last_verified": "2026-12-15",
+      "notes": "Set numeric USD prices per 1M tokens to enable estimated cost modeling."
+    },
+    "minimaxai/minimax-m3.1-flash": {
+      "input_price_per_1m_usd": null,
+      "output_price_per_1m_usd": null,
+      "source": "NVIDIA Build Hosted NIM Prototyping Tier (no public per-token USD price published)",
+      "last_verified": "2026-12-15",
+      "notes": "Set numeric USD prices per 1M tokens to enable estimated cost modeling."
+    },
+    "z-ai/glm-5.3-flash": {
+      "input_price_per_1m_usd": null,
+      "output_price_per_1m_usd": null,
+      "source": "NVIDIA Build Hosted NIM Prototyping Tier (no public per-token USD price published)",
+      "last_verified": "2026-12-15",
+      "notes": "Set numeric USD prices per 1M tokens to enable estimated cost modeling."
+    },
+    "nvidia/nemotron-3.5-bolt-e4b": {
+      "input_price_per_1m_usd": null,
+      "output_price_per_1m_usd": null,
+      "source": "NVIDIA Build Hosted NIM Prototyping Tier (no public per-token USD price published)",
+      "last_verified": "2026-12-15",
+      "notes": "Set numeric USD prices per 1M tokens to enable estimated cost modeling."
+    }
+  }
+}

@@ -1,0 +1,271 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: AarogyaLLM_SelfHealing_Alerts
+    folder: Aarogya LLM
+    interval: 10s
+    rules:
+      - uid: aarogya-high-p95-latency
+        title: High LLM p95 Latency
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: histogram_quantile(0.95, sum by (le) (rate(llm_request_duration_seconds_bucket[2m])))
+              intervalMs: 5000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params: [5]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    type: last
+              refId: C
+        noDataState: OK
+        execErrState: OK
+        for: 10s
+        annotations:
+          summary: "LLM p95 latency exceeded 5 seconds"
+          description: "Observed p95 inference latency above threshold (5s). Verify primary model health and self-healing state."
+        labels:
+          severity: warning
+          service: aarogya-doctor-api
+
+      - uid: aarogya-increased-error-rate
+        title: Increased LLM Error Rate
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: sum(rate(llm_errors_total[2m])) / clamp_min(sum(rate(llm_requests_total[2m])), 0.001)
+              intervalMs: 5000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params: [0.2]
+                    type: gt
+              refId: C
+        noDataState: OK
+        execErrState: OK
+        for: 10s
+        annotations:
+          summary: "LLM request error rate exceeded 20%"
+          description: "Error rate over the last 2m exceeded 0.20."
+        labels:
+          severity: critical
+          service: aarogya-doctor-api
+
+      - uid: aarogya-primary-unhealthy
+        title: Primary Model Unhealthy
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 60
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: min(llm_model_health{role="primary"})
+              intervalMs: 5000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params: [1]
+                    type: lt
+              refId: C
+        noDataState: OK
+        execErrState: OK
+        for: 0s
+        annotations:
+          summary: "Primary NVIDIA model marked unhealthy"
+          description: "Backend health monitor marked primary model unhealthy (llm_model_health{role='primary'} == 0)."
+        labels:
+          severity: critical
+          service: aarogya-doctor-api
+
+      - uid: aarogya-backup-unhealthy
+        title: Backup Model Unhealthy
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 60
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: min(llm_model_health{role="backup"})
+              intervalMs: 5000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params: [1]
+                    type: lt
+              refId: C
+        noDataState: OK
+        execErrState: OK
+        for: 0s
+        annotations:
+          summary: "Backup NVIDIA model marked unhealthy"
+          description: "Backup model health degraded (llm_model_health{role='backup'} == 0). Immediate investigation required."
+        labels:
+          severity: critical
+          service: aarogya-doctor-api
+
+      - uid: aarogya-excessive-tokens
+        title: Excessive Token Consumption
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: sum(increase(llm_input_tokens_total[5m])) + sum(increase(llm_output_tokens_total[5m]))
+              intervalMs: 5000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params: [50000]
+                    type: gt
+              refId: C
+        noDataState: OK
+        execErrState: OK
+        for: 10s
+        annotations:
+          summary: "Token consumption exceeded 50,000 tokens in 5m"
+          description: "Total input + output token burn exceeded 50,000 tokens over 5 minutes."
+        labels:
+          severity: warning
+          service: aarogya-doctor-api
+
+      - uid: aarogya-cost-threshold
+        title: Estimated Cost Threshold Exceeded
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: sum(increase(llm_estimated_cost_usd_total[15m]))
+              intervalMs: 5000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params: [1.0]
+                    type: gt
+              refId: C
+        noDataState: OK
+        execErrState: OK
+        for: 10s
+        annotations:
+          summary: "Estimated LLM spend exceeded $1.00 USD in 15m"
+          description: "Cumulative estimated cost increase over 15 minutes exceeded $1.00 USD."
+        labels:
+          severity: warning
+          service: aarogya-doctor-api

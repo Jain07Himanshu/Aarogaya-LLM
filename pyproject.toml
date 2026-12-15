@@ -1,0 +1,10 @@
+[project]
+name = "aarogya-llm"
+version = "0.1.0"
+description = "Aarogya LLM - Intelligent AI Observability and Self-Healing Platform"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"
