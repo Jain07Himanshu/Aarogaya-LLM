@@ -1,4 +1,5 @@
 """Flask application factory for Aarogya LLM Doctor API."""
+# Reference: PRE/POST Track 4 comparison vs grafanamumbai/llm-observability-starter -> docs/PRE_POST_COMPARISON.md
 
 from __future__ import annotations
 
